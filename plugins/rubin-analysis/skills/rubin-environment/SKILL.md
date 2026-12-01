@@ -39,6 +39,7 @@ Rubin analysis happens in two places, and most failures come from assuming the w
   - On the RSP it comes from `lsst.rsp.get_access_token()` automatically.
   - On SDF, create a token at the USDF RSP (see https://rsp.lsst.io/v/usdfprod/guides/auth/creating-user-tokens.html), save it as `~/.lsst/usdf_rsp`, and `chmod 600` it. `rubin_nights.get_clients()` finds it there, or through `ACCESS_TOKEN` / `ACCESS_TOKEN_FILE`.
   - Tokens are site-specific: a `usdf-rsp` token doesn't work on `usdf-rsp-dev`.
+  - User tokens can expire or be revoked. The symptom is that *every* HTTP service returns 401 at once: ConsDB gives `401 Client Error: Unauthorized for url: https://@usdf-rsp...`, and a wrapper may only say "invalid schema" or return an empty frame. To tell this apart from a code bug, run `curl -s -H "Authorization: Bearer $(cat ~/.lsst/usdf_rsp)" https://usdf-rsp.slac.stanford.edu/auth/api/v1/user-info`; `{"detail":[{"msg":"Token is not valid","type":"invalid_token"}]}` means you need a new token. The Postgres replica (below) doesn't use the token, so it still works for checking SQL meanwhile.
 - **Postgres (SDF only).** Use a pgpass-format file, e.g. `~/.lsst/postgres-credentials.txt`, and point `PGPASSFILE` at it so libpq reads it. If the file has no entry for the database you're opening, you get `fe_sendauth: no password supplied`; `FATAL: no such user` means `PGUSER` is unset (it defaults to your login).
 - **S3 / LFA.** Use an AWS-style credentials file, e.g. `~/.lsst/aws-credentials.ini`, via `AWS_SHARED_CREDENTIALS_FILE`, with a named profile. See the butler-and-archives skill.
 - Let libraries read credential files. Don't `cat`, `grep` or echo them, and never paste their contents into code, notebooks, commits or chat.
@@ -72,5 +73,6 @@ So on SDF, CPU isn't the constraint: don't shrink thread pools to 4. The API rat
 
 - For anything longer than a few minutes, detach with `setsid nohup python3 script.py > log 2>&1 &` and save the PID. Then an interrupted session doesn't kill it.
 - Batch: Slurm on S3DF (e.g. `--partition milano` with your Rubin account, such as `rubin:commissioning` if you have it).
+- milano compute nodes lack some tools the interactive nodes have: Ghostscript (`gs`) is absent (checked 2026-11-19), so PDF to PNG conversion inside a batch job fails with `gs: command not found`. Run it on the interactive node, or use a Python renderer.
 - `pkill -f <pattern>` / `pgrep -f` run from a shell tool also match **that shell's own command line** and kill it. Kill by saved PID instead.
 - `python3 -P` drops the script's directory from `sys.path`, which breaks sibling imports. `-E` is usually enough to ignore a stray `PYTHONPATH`.
