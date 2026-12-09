@@ -71,7 +71,7 @@ So on SDF, CPU isn't the constraint: don't shrink thread pools to 4. The API rat
 
 ## 6. Long jobs on SDF
 
-- For anything longer than a few minutes, detach with `setsid nohup python3 script.py > log 2>&1 &` and save the PID. Then an interrupted session doesn't kill it.
+- For anything longer than a few minutes, detach with `setsid nohup python3 script.py > log 2>&1 &` and save the PID. That survives a closed terminal, **but not the end of the login session**: on `sdfiana*` each SSH session is its own systemd `session-*.scope` cgroup (`cat /proc/self/cgroup`), and `setsid` doesn't leave it. On 2026-12-03 two `setsid nohup` builds died with the session with no traceback and no `/usr/bin/time` summary. Anything that must outlive the session (an agent's session included) belongs in Slurm.
 - Batch: Slurm on S3DF (e.g. `--partition milano` with your Rubin account, such as `rubin:commissioning` if you have it).
 - milano compute nodes lack some tools the interactive nodes have: Ghostscript (`gs`) is absent (checked 2026-11-19), so PDF to PNG conversion inside a batch job fails with `gs: command not found`. Run it on the interactive node, or use a Python renderer.
 - `pkill -f <pattern>` / `pgrep -f` run from a shell tool also match **that shell's own command line** and kill it. Kill by saved PID instead.
