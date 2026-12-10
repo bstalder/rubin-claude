@@ -23,6 +23,7 @@ description: Use when locating Rubin image/catalog data or raw archives at USDF 
   - The production `/sdf/group/rubin/repo/dp2` is trimmed: coadds, catalogs and `visit_summary`, **no visit images**.
   - DP2 `deep_coadd` is on skymap `lsst_cells_v2` (197 105 patches, about 10× the Butler 20k default result limit). Constrain by tract or region, or you'll silently truncate.
 - **Prompt Processing templates** are in the **embargo** repo, chain `Prompt/templates` = `LSSTCam/templates` (dataset type `template_coadd`) + `DECam/templates` (`template_coadd_decam`, added 2026-11-25), both on skymap `lsst_cells_v2`. Note the two dataset types, so a query for `template_coadd` alone misses the DECam half. `main` only has a TAGGED `LSSTCam/templates/DM-51716/SV_225`. Curated subsets of DP2 `template_coadd` (dp2_prep) are in the chain: DM-54432 wide (g r i z, May 2026) and DM-55063 SV fields (June). They carry the same inputs but **new dataset UUIDs**, so a UUID match against dp2_prep finds nothing. Compare `template_coadd.coaddInputs` visit sets instead. For area, union the **inner** patch polygons (`tractInfo[patch].getInnerSkyPolygon(tractInfo.getWcs())`); `patch.region` is the outer region and overlaps its neighbours. As of 2026-12-05, y had only 33.7 deg² (COSMOS + Rubin_SV_225_-40).
+- **LSSTCam raw volume.** Raws are in `main`, run `LSSTCam/raw/all`, 197 compressed FITS per exposure (189 science + 8 wavefront; guiders are a separate `guider_raw` in `LSSTCam/raw/guider`, ~46 MB/exposure). Sizes are in registry postgres (`usdf-butler.slac.stanford.edu/lsstdb1`, schema `main_20210215`): join `dataset_tags_00000002` (dataset_type_id 2 = raw) to `file_datastore_records.file_size`. Old LSSTCam-bot paths have `file_size = -1`. A full sum over every exposure ran more than 18 min of random reads (2026-12-09), so sample ~60 exposures per img_type and period instead. As stored (2026-12-09): on-sky ≈ 3.5–3.8 GB per exposure, bias/dark ≈ 2.3 GB, flats ≈ 3.3–3.8 GB. Ingest into `main` lags a few nights.
 - `butler.get("skyMap", …)` needs `lsst.skymap`. If you only need geometry, `butler.query_dimension_records("patch", …)` plus `rec.region.getCentroid()` needs only `lsst.sphgeom`.
 
 ## Large File Annex (LFA)
@@ -52,7 +53,9 @@ description: Use when locating Rubin image/catalog data or raw archives at USDF 
 ## Alert archive
 
 - Path: `/sdf/group/rubin/shared/alert-archive/v2/alerts/<6-digit id prefix>/<diaSourceId>.avro.gz`. The format is Avro, Confluent wire format, with schemas in `v2/schemas/<id>.json`.
-- Each prefix directory is about one night. Coverage is patchy: Feb 16 → Jul 13 2026, then Oct 29 2026 onward.
+- Each prefix directory is about one night. v2 coverage is patchy: Feb 16 → Jul 13 2026, then Oct 29 2026 onward. The 5-digit prefix directories `17005` and `17006` duplicate the alerts in the 6-digit `17005x`/`17006x` directories (Feb 23–26 2026), so count **unique** diaSourceIds: 20.91 M files but 16.74 M unique alerts (2026-12-09).
+- **v1** (`alert-archive/v1/alerts/<diaSourceId>.avro`, one flat directory of 6.13 M files; a scandir takes a few minutes) covers 2025-09-05 → 2026-02-23. It overlaps v2 by 5.11 M alerts (Feb 16–23), and 843 ids decode to a nonsense date. The v1 ∪ v2 union is 17.76 M alerts (2026-12-09). The April–July 2025 Prompt Processing runs (51 M DIA sources, median ~22k per visit) have no archived alerts.
+- Only ~12 % of LSST science visits are prompt-processed (template coverage): 2,172 of 18,569 from 2026-06-29 to 12-08.
 - `diaSourceId` bit layout: `detector = (id >> 19) & 0xFF`; `id >> 27 = 1267236864 + 32768 × (days since 2026-03-03) + seq_num`.
 - Listing every directory takes ~10 min, so cache the listing.
 

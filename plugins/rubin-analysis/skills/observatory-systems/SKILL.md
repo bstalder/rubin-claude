@@ -64,11 +64,12 @@ Every item carries the date it was established. Hardware configuration changes, 
 |---|---|---|
 | 2025-04-15 → 2026-07-13 | LSSTCam commissioning / science-validation on sky | ConsDB science through day_obs 20260713 |
 | 2026-02-25 | `Scheduler.logevent_observatoryStatus` starts | before this there is no WEATHER flag |
+| 2026-06-29 | **official LSST start**: dayObs 20260629 seq 45, Scheduler resumed 22:48 UTC | night report 20260629 |
 | 2026-07-14/15 | storm; WEATHER then DOWNTIME set | 2026-07-20 02:02 UTC cascade of faults (power loss) |
 | 2026-07-20 → 09-25 | EFD Scheduler status gap (67.6 d) | don't carry state across it |
 | mid-Jul → 2026-09-01 | catastrophe / weather downtime (C1) | recovery counts as weather |
 | 2026-09-14 → 10-05 | planned downtime (B1) | |
-| 2026-10-27 | LSSTCam science resumes; survey visits `BLOCK-407` | |
+| 2026-10-27 | LSSTCam science resumes (LSST continues); survey visits `BLOCK-407` | restart, not survey start |
 | DIMM | silent 2026-07-14 → resumed dayObs 20261127 (nightly medians 0.95–1.09″ through 1130); RINGSS silent since 2026-06-15 | (checked 2026-12-01) |
 
 Curated time-loss categories and overrides live in `lsst/sp_notebooks` (`tracking_hub/ops/observatory_state_overrides/`) and the ROSP Jira tickets.
