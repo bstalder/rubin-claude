@@ -59,6 +59,7 @@ df = efd.query("SELECT mean(speed) FROM ... GROUP BY time(1m)")
 ## InfluxQL traps
 
 - A field called `name` (Watcher alarms) collides with the keyword. Quote and alias it: `SELECT "name" AS alarm_name …`. Unquoted it returns the measurement name or gives a 400. `select_time_series` with `"name"` in the field list errors with "found NAME".
+- **Time literals need seconds.** `time > '2026-12-12T00:00:00Z'` works; `'2026-12-12T00:00'` and `'2026-12-12T00:00Z'` silently return an empty frame (no error) through `rubin_nights` `efd.query` (verified 2026-12-12). Check for an empty result before concatenating.
 - Regex filters match substrings: an alarm regex `ess` also matches "Pr**ess**ure". Anchor it.
 - **EFD state gaps:** don't carry the last state forward across long gaps. For example, `Scheduler.logevent_observatoryStatus` has a 67.6-day gap 2026-07-20 → 2026-09-25. Treat gaps longer than about a day as *uncovered*.
 - Intervals reconstructed from open/close events (e.g. a dome-open helper) can leave a NaN close time that runs to the end of the range and wrongly marks whole nights as open. For dome-open state, use the continuous `MTDome.apertureShutter.positionActual0 > 5 %`.

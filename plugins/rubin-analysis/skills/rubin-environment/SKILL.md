@@ -28,7 +28,7 @@ Rubin analysis happens in two places, and most failures come from assuming the w
   bash -c 'source /sdf/group/rubin/sw/loadLSST.bash; setup lsst_distrib; setup summit_utils; python3 script.py'
   ```
 
-  Pin the env with `export LSST_CONDA_ENV_NAME=lsst-scipipe-<ver>` before sourcing. Don't trust a remembered version: list `/sdf/group/rubin/sw/conda/envs/` and check which `loadLSST.bash` defaults to. (In Nov 2026 it was `lsst-scipipe-14.0.0`, w_2026_45.)
+  Pin the env with `export LSST_CONDA_ENV_NAME=lsst-scipipe-<ver>` before sourcing. Don't trust a remembered version: list `/sdf/group/rubin/sw/conda/envs/` and check which `loadLSST.bash` defaults to. (In Nov 2026 it was `lsst-scipipe-14.0.0`, w_2026_45; from 2026-12-07 it is `lsst-scipipe-14.1.0`.)
 - **Jupyter on SDF:** a kernel that only `exec`s the conda python has the same missing-module problem. Make a kernel whose launcher script sources `loadLSST.bash` and runs `setup lsst_distrib` before `exec python -m ipykernel_launcher "$@"`. Templates are in [`../rubin-notebooks/SKILL.md`](../rubin-notebooks/SKILL.md).
 - **Building or testing Science Pipelines packages** (`pytest`, `scons`, `pipetask` against a weekly): use the `lsst-eups` skill from **https://github.com/lsst-dm/agent-skills** (Tim Jenness, DM). Install it with that repo's `install.sh --claude`. This plugin doesn't duplicate it.
 - A stale `.env` in a repo (for example a full `env` dump from an older stack) can be injected by VS Code into kernels and break the PATH/PYTHONPATH of a newer stack. Keep `.env` files to the few variables you need.
