@@ -72,4 +72,4 @@ df = efd.query("SELECT mean(speed) FROM ... GROUP BY time(1m)")
 
 ## Topic catalog
 
-See [references/topics.md](references/topics.md) for verified topic, field and index names: weather tower, dew point, glass thermocouples, turbulence, dust, dome, mount encoder heads, M1M3, M2, hexapods, AOS, Scheduler state bits and Watcher thresholds. Data sources often stop publishing, so check the last sample before you rely on one: the DIMM stopped on 2026-07-14 10:46 UTC and resumed on dayObs 20261127, and RINGSS stopped on 2026-06-15 (still silent on 20261130).
+See [references/topics.md](references/topics.md) for verified topic, field and index names: weather tower, dew point, glass thermocouples, turbulence, dust, dome, mount encoder heads, M1M3, M2, hexapods, AOS, Scheduler state bits and Watcher thresholds. Data sources often stop publishing, so check the last sample before you rely on one: the DIMM stopped on 2026-07-14 10:46 UTC and has published only on dayObs 20261127–1204, 1206 and 1216 since (checked 2026-12-17; the observatory-systems skill says why), and RINGSS stopped on 2026-06-15 (still silent on 20261130).

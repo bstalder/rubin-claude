@@ -35,6 +35,13 @@ python3 scripts/run_cells.py NB.ipynb 0-3 17 18 --kernel <kernel-name> --timeout
 - **Long EFD/ConsDB pulls** (multi-day, high-rate or wide topics) time out in nbclient or hang the kernel. Move them into a standalone builder script (`asyncio.run(...)`, chunked by day) that writes parquet, and have the notebook read the parquet.
 - Scheduled CI that runs notebooks with `day_obs = today` (e.g. Times Square) fails during data gaps (no visits → `KeyError`). Pin the window when verifying, and make notebooks exit cleanly on zero rows.
 - **Times Square executes only the notebook, not a repo checkout** (times-square `render_ipynb` replaces the first code cell with the parameter assignments and sends the notebook alone to Noteburst). A sibling `.py` module or data file is not there: fetch it from `raw.githubusercontent.com` (and record its git blob SHA), as sp_notebooks ROSP-9 does for the override CSV and ROSP-11 for its `rosp11_ledger.py`. SDF-only paths (`/sdf/data/...`) are not readable there either.
+- **More Times Square rules** (lsst/sp_notebooks practice, Nov–Dec 2026):
+  - Because the first code cell is replaced, **anything else in it is lost: put imports in the second code cell**, never with the parameters. Two notebooks failed on Times Square this way while running fine locally.
+  - Put USDF-vs-elsewhere branching (database URLs, fallbacks) in the cell that opens the data, not in the parameters cell.
+  - A pull-request preview that fetches a helper module from `raw.githubusercontent.com/.../main/...` runs **`main`'s** helper, not the branch's. Expose the git ref as a notebook parameter if the PR changes the helper.
+  - Times Square always runs the latest weekly stack. Treat it as the reference environment: the same notebook should run unedited on the USDF RSP, should not pip-install branches, and should print its environment (stack tag, key package versions).
+  - Parameters and tags go in the sidecar `.yaml` next to the notebook.
+  - Anonymous web views of GitHub pull-request pages can be weeks stale. Check branch state with `git ls-remote` / `git fetch` or `gh`.
 
 ## Committing
 

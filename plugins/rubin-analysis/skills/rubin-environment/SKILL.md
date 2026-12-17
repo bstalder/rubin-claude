@@ -44,6 +44,8 @@ Rubin analysis happens in two places, and most failures come from assuming the w
 - **S3 / LFA.** Use an AWS-style credentials file, e.g. `~/.lsst/aws-credentials.ini`, via `AWS_SHARED_CREDENTIALS_FILE`, with a named profile. See the butler-and-archives skill.
 - Let libraries read credential files. Don't `cat`, `grep` or echo them, and never paste their contents into code, notebooks, commits or chat.
 - **GitHub CLI on SDF.** `gh` isn't on the default PATH, but it ships in the stack env (`.../envs/lsst-scipipe-*/bin/gh`). Run `source /sdf/group/rubin/sw/loadLSST.bash` in the **same** shell call, then `gh ...`. Don't pull tokens out of git credential stores.
+  - Pull-request comments are split across two endpoints: `gh api repos/<org>/<repo>/pulls/<n>/comments` returns only inline review comments, and conversation comments are under `issues/<n>/comments`. An unauthenticated 403 from api.github.com is usually the 60-requests-per-hour limit, not a permission problem.
+  - **Finding new or recently changed technotes.** www.lsst.io has no date-sorted list; the GitHub search API does: `gh api "search/repositories?q=org:lsst-so+org:lsst-dm+org:lsst-sqre+org:lsst-pst+org:lsst-sims+org:lsst-tstn+org:lsst-it+org:lsst+pushed:>=<YYYY-MM-DD>&sort=updated&per_page=100"`, keeping names that match `^(sitcomtn|sotn|dmtn|dmtr|ldm|sqr|pstn|pstr|smtn|tstn|ittn|rtn|lse|lpm|ctn|sctr)-[0-9]+$`. Series by org: SITCOMTN/SOTN in lsst-so, DMTN/DMTR/LDM in lsst-dm, SQR in lsst-sqre, PSTN/PSTR in lsst-pst, SMTN in lsst-sims, TSTN in lsst-tstn, ITTN in lsst-it, RTN/LSE/LPM/CTN in lsst. The document is at `https://<handle>.lsst.io/`.
 
 ## 4. Where to write files
 

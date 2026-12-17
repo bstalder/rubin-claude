@@ -15,10 +15,11 @@ needed.
 | `rubin-environment` | SDF vs RSP detection, LSST stack/kernel setup, tokens and pgpass, storage, resource limits, batch jobs |
 | `consdb` | ConsDB access (FastAPI/TAP/Postgres), `cdb_lsstcam` schema, value traps (TAI times, NaN DIMM, stale wind, null Zernikes) |
 | `efd` | EFD clients, chunking, InfluxQL quirks, verified topic/field/index catalog |
-| `observing-logs` | narrative log, night report, exposure log, time-lost units, Jira read |
+| `observing-logs` | narrative log, night report, exposure log, time-lost units, Jira read, where else to look |
 | `butler-and-archives` | Butler repos (main, embargo, DP2), LFA, alert archive, allskycam, DREAM, sims, Astro Data Lab |
 | `rubin-notebooks` | editing big notebooks, running cells headlessly, SDF kernels, nbstripout/no-data commits |
-| `observatory-systems` | louvers (motorized vs pneumatic), shutter/LWS, TMA encoder heads, hexapods/AOS blocks, coolant and dew-point limits, operations timeline |
+| `observatory-systems` | louvers (motorized vs pneumatic), shutter/LWS, TMA encoder heads, hexapods/AOS blocks, dated dome open/close weather rules, coolant and chillers, DIMM, change control, operations timeline |
+| `performance-tracking` | ROSP / Performance Tracking Hub metrics, the loss-cause taxonomy for time-loss accounting, the observatory-state override file, v1.0 selection rules |
 | `analysis-methods` | within-night fixed effects + placebo, spec-verdict taxonomy, max-statistic nulls, requirement-document traps, prior results |
 
 Helper scripts (inside the skills):

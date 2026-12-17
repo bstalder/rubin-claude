@@ -22,6 +22,8 @@ Estimator traps:
 - **One-sided clipping:** `sqrt(PSF² − atm²)` went negative ~54 % of the time (the DIMM over-predicts), and clipping at 0 manufactured a positive wind-correlated residual (the placebo reproduced +0.37 of +0.46). Never quadrature-subtract a noisy proxy per exposure; fit the variance budget jointly.
 - Clip `dimm_seeing` to (0.2, 3.0)″ first, and check that the source is still publishing (see the consdb skill).
 - Use the EFD wind, not ConsDB `wind_speed`, in the high-wind tail.
+- **Time of night is a confounder that night-demeaning does not remove.** Dome-minus-outside temperature, mirror temperatures, seeing and airmass all drift through a night, so a within-night thermal → image-quality signal can be the clock. In a Dec 2026 check, a dome ΔT → IQ signal disappeared once hours since twilight was controlled. Add a time-of-night term (or compare at fixed time since sunset), and run the within-night permutation in blocks so it keeps the drift.
+- **Fill values make correlations.** Sonic anemometers report a constant (≈ 8.65 m/s) when they have no valid sample; a published airflow → IQ partial correlation of −0.21 fell to −0.06 / −0.01 when re-derived with those samples handled. Drop fill values before pooling sensors.
 
 ## 2. Spec verification: non-contradiction is not compliance
 
@@ -61,7 +63,11 @@ A matched filter or Radon/line search that takes the *max* over many offsets and
 - **SR1/SR2/SR3 encircled-energy values conflict four ways** across the LPM-17 body, LPM-17 glossary, LSE-29 and LSE-30 (percentages, radius vs diameter, values). Don't quote them externally until an LCR reconciles them.
 - LSE-29 table unit errors: LSR-REQ-0083 TFMax = 120 *seconds* (the table says minute); LSR-REQ-0098 `fastRevisitMin` = 40 *seconds* (the table says degree²). LSR-REQ-0097 is descoped (LCR-1554); cite LSR-REQ-0123/0124/0125.
 - Image-loss specs differ by scope (OSS-REQ-0111 ≤ 1 % end-to-end vs DMS-REQ-0309 ≤ 1e-5 within DM). Always label the scope.
-- No top-level open-shutter-fraction, observing-efficiency, MTBF/MTTR or satellite-constellation requirement exists in these four documents.
+- No top-level open-shutter-fraction, observing-efficiency, MTBF/MTTR or satellite-constellation requirement exists in these four documents. The nearest are in LSE-30: OSS-REQ-0080 (availability; its discussion text counts an observing night only "when weather conditions are within observable limits") and OSS-REQ-0289 (inter-visit interval).
+- **Requirement text is also in the Jira `LVV` project**, one ticket per requirement with its verification status (e.g. LVV-308 = LSR-REQ-0098 sky coverage, verified by analysis, status "Monitoring"). LVV needs a login; ask the user. Its requirement-text field is not searchable, so find tickets by requirement ID in the summary.
+- **Sky coverage (LSR-REQ-0098):** Asky ≥ 18,000 deg² is a floor, paired with a median of 825 visits per field summed over bands, with no tolerance term. The design / minimum / stretch areas 18,000 / 15,000 / 20,000 deg² are from LPM-17.
+- **There is no requirement on scheduler-simulation noise or repeatability** (searched in LSE-29, LSE-30 and the scheduler requirements LSE-369, Nov 2026). The closest is SCD-REQ-0067 (90 % likelihood of realizing the published sequence over 2 hours in photometric conditions). Don't present run-to-run simulation scatter as a requirement margin.
+- Focal-plane requirements often needed for area or fill-factor arguments: LSR-REQ-0004 field of view ≥ 3.5° (9.6 deg²); LSR-REQ-0005 effective étendue ≥ 280 m² deg²; OSS-REQ-0259 fill factors (85 % focal plane, 90 % science); OSS-REQ-0258 ≤ 2 % bad pixels at delivery plus ≤ 2 % over ten years.
 
 ## 6. Prior early-operations results to compare against
 
